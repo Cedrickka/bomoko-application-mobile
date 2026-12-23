@@ -1,0 +1,43 @@
+# Compilation iPhone et iPad sans Mac, avec Codemagic (codemagic.io).
+# Aucun mot de passe ici : la clé App Store Connect et le certificat restent dans Codemagic.
+workflows:
+  iphone:
+    name: Bomoko na Mindule - App Store
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: bomoko # nom donné à la clé App Store Connect dans Codemagic
+    environment:
+      flutter: 3.41.2
+      xcode: latest # Apple exige Xcode 26 ou plus récent depuis le 28 avril 2026
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.bomokonamindule.app
+    scripts:
+      - name: Informations exigées par Apple
+        script: |
+          PLIST=ios/Runner/Info.plist
+          ajouter() {
+            /usr/libexec/PlistBuddy -c "Print :$1" "$PLIST" >/dev/null 2>&1 ||
+              /usr/libexec/PlistBuddy -c "Add :$1 $2 $3" "$PLIST"
+          }
+          ajouter ITSAppUsesNonExemptEncryption bool false
+          ajouter NSPhotoLibraryUsageDescription string "Pour choisir votre photo de profil ou joindre une image."
+          ajouter NSAppleMusicUsageDescription string "Pour joindre un enregistrement à un chant."
+      - name: Composants
+        script: flutter pub get
+      - name: Tests
+        script: flutter test
+      - name: Signature
+        script: xcode-project use-profiles
+      - name: Compilation
+        script: |
+          flutter build ipa --release \
+            --build-name=1.4.0 \
+            --build-number=$((20 + PROJECT_BUILD_NUMBER)) \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
