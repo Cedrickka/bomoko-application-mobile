@@ -1,0 +1,36 @@
+# Prépare l'APK et le fichier Google Play SANS la clé de publication : la signature se fait sur le PC de Cedrick.
+name: Préparer les fichiers à signer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/preparer.yml, pubspec.yaml]
+permissions:
+  contents: write # pour déposer les fichiers dans la branche a-signer
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Flutter
+        run: |
+          git clone --depth 1 -b 3.41.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get
+      - run: flutter test
+      - run: flutter build apk --release
+      - run: flutter build appbundle --release
+      - name: Retirer la signature d'essai et déposer
+        run: |
+          mkdir sortie
+          cp build/app/outputs/flutter-apk/app-release.apk sortie/a-signer.apk
+          cp build/app/outputs/bundle/release/app-release.aab sortie/a-signer.aab
+          zip -qd sortie/a-signer.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/MANIFEST.MF' || true
+          cd sortie; sha256sum * > SHA256.txt; ls -la
+          git init -qb a-signer
+          git add -A
+          git -c user.name=essai -c user.email=essai@users.noreply.github.com commit -qm "Fichiers à signer"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" a-signer
