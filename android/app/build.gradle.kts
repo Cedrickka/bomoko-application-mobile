@@ -53,6 +53,8 @@ android {
     // APK du site : bibliothèques compressées, pour un téléchargement bien plus léger.
     packaging {
         jniLibs.useLegacyPackaging = project.hasProperty("apkLeger")
+        // Cet APK vise les téléphones : ne pas y laisser une architecture incomplète.
+        if (project.hasProperty("apkLeger")) jniLibs.excludes += "lib/x86_64/**"
     }
 
     buildTypes {
