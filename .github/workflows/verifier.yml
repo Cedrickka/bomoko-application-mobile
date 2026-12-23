@@ -3,6 +3,7 @@ name: Vérifier la compilation
 on:
   push:
     branches: [main]
+    paths-ignore: [.github/workflows/essai.yml, tool/essai_android.sh, README.md]
   workflow_dispatch:
 permissions:
   contents: read

@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths: [.github/workflows/essai.yml, tool/essai_android.sh]
 permissions:
-  contents: read
+  contents: write # pour ranger les captures dans une branche à part
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -30,9 +30,14 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash tool/essai_android.sh
-      - uses: actions/upload-artifact@v4
+      - name: Ranger les captures dans la branche captures-android
         if: always()
-        with: { name: captures-android, path: captures, retention-days: 5 }
+        run: |
+          cd captures
+          git init -qb captures-android
+          git add -A
+          git -c user.name=essai -c user.email=essai@users.noreply.github.com commit -qm "Captures android"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-android
   iphone:
     runs-on: macos-26
     timeout-minutes: 50
@@ -53,6 +58,11 @@ jobs:
           sleep 3; xcrun simctl io "$ID" screenshot captures/iphone-1.png
           sleep 40; xcrun simctl io "$ID" screenshot captures/iphone-2.png
           xcrun simctl spawn "$ID" launchctl list | grep bomoko
-      - uses: actions/upload-artifact@v4
+      - name: Ranger les captures dans la branche captures-iphone
         if: always()
-        with: { name: captures-iphone, path: captures, retention-days: 5 }
+        run: |
+          cd captures
+          git init -qb captures-iphone
+          git add -A
+          git -c user.name=essai -c user.email=essai@users.noreply.github.com commit -qm "Captures iphone"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" captures-iphone
