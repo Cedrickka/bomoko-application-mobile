@@ -21,7 +21,9 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get
       - run: flutter test
-      - run: flutter build apk --release
+      - name: APK léger, pour les téléphones
+        run: flutter build apk --release --target-platform android-arm,android-arm64
+        env: { ORG_GRADLE_PROJECT_apkLeger: 'oui' }
       - run: flutter build appbundle --release
       - name: Retirer la signature d'essai et déposer
         run: |

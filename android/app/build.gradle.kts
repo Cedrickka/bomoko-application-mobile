@@ -50,6 +50,11 @@ android {
         }
     }
 
+    // APK du site : bibliothèques compressées, pour un téléchargement bien plus léger.
+    packaging {
+        jniLibs.useLegacyPackaging = project.hasProperty("apkLeger")
+    }
+
     buildTypes {
         release {
             signingConfig = if (keystorePropertiesFile.exists()) {
