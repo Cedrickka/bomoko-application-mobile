@@ -10,9 +10,8 @@ workflows:
     environment:
       flutter: 3.41.2
       xcode: latest # Apple exige Xcode 26 ou plus récent depuis le 28 avril 2026
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.bomokonamindule.app
+      groups:
+        - code-signing # contient CERTIFICATE_PRIVATE_KEY, marquée « Secret »
     scripts:
       - name: Informations exigées par Apple
         script: |
@@ -29,7 +28,11 @@ workflows:
       - name: Tests
         script: flutter test
       - name: Signature
-        script: xcode-project use-profiles
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files com.bomokonamindule.app --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
       - name: Compilation
         script: |
           flutter build ipa --release \
