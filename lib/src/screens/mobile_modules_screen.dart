@@ -2029,6 +2029,12 @@ class _BomokoModuleScreenState extends State<BomokoModuleScreen> {
                 )..joined = item.memberStatus != 'Non commencée',
               ),
             );
+          // Règle 3.1.1 de l'App Store : pas de contenu numérique payé hors
+          // achats intégrés. Sur iPhone, une formation payante non réglée
+          // n'est donc pas proposée, sauf à ceux qui gèrent les formations.
+          if (Platform.isIOS && !_canManageTraining) {
+            _trainings.removeWhere((item) => item.paymentRequired);
+          }
         case BomokoModuleKind.cotisations:
           final results = await Future.wait([
             widget.authRepository.getContributions(),
