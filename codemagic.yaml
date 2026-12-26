@@ -9,7 +9,7 @@ workflows:
       app_store_connect: bomoko # nom donné à la clé App Store Connect dans Codemagic
     environment:
       flutter: 3.41.2
-      xcode: latest # Apple exige Xcode 26 ou plus récent depuis le 28 avril 2026
+      xcode: 27.2 # version vérifiée ; Apple exige Xcode 26 ou plus récent
       groups:
         - code-signing # contient CERTIFICATE_PRIVATE_KEY, marquée « Secret »
     scripts:
